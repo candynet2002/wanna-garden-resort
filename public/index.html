@@ -8,12 +8,10 @@
   <link rel="icon" type="image/png" href="/logo.png">
   <link rel="apple-touch-icon" href="/logo.png">
   <link href="https://googleapis.com" rel="stylesheet">
-  <!-- ไลบรารีสร้าง QR Code ในหน้าเว็บโดยตรง (ไม่พึ่งเว็บภายนอก) -->
-  <script src="https://cloudflare.com"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Prompt', sans-serif; }
     body { background: #f1f5f9; margin: 0; padding: 15px; color: #1e293b; }
-    .container { max-width: 680px; margin: 0 auto; }
+    .container { max-width: 640px; margin: 0 auto; }
     .header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 20px; border-radius: 16px; text-align: center; margin-bottom: 16px; box-shadow: 0 4px 15px rgba(30,58,138,0.15); }
     .header img { width: 85px; height: 85px; background: #fff; border-radius: 20px; padding: 6px; object-fit: contain; margin-bottom: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
     .header h1 { margin: 0; font-size: 22px; }
@@ -31,7 +29,7 @@
 
     .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s; }
     .btn-search { background: #1e3a8a; color: #fff; }
-    .btn-submit { background: #16a34a; color: #fff; font-size: 16px; margin-top: 10px; }
+    .btn-submit { background: #16a34a; color: #fff; font-size: 16px; margin-top: 12px; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     /* ตารางเลือกห้องพัก */
@@ -60,17 +58,128 @@
 
     .summary-box { background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 14px; }
 
-    /* กล่องช่องทางโอนเงิน & QR Code */
-    .pay-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 15px; margin: 12px 0; text-align: center; }
+    /* สไตล์กล่องโอนเงิน Thai QR Payment ตามภาพตัวอย่าง */
     .bank-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .bank-tab { padding: 10px 8px; border: 2px solid #cbd5e1; border-radius: 10px; background: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
     .bank-tab.active-ktb { border-color: #0284c7; background: #e0f2fe; color: #0369a1; }
     .bank-tab.active-kbank { border-color: #16a34a; background: #dcfce7; color: #15803d; }
-    .copy-btn { background: #e2e8f0; border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: 6px; color: #0f172a; }
-    .qr-frame { width: 205px; height: 205px; border: 1.5px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 8px; margin: 8px auto; display: flex; justify-content: center; align-items: center; }
-    .qr-frame img { width: 100%; height: 100%; object-fit: contain; }
+
+    .thai-qr-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+    }
+    .thai-qr-banner {
+      background: #113e6c;
+      color: #ffffff;
+      padding: 10px 15px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    .promptpay-tag {
+      display: inline-block;
+      border: 1.5px solid #113e6c;
+      color: #113e6c;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 4px;
+      margin-top: 12px;
+    }
+    .qr-img-box {
+      width: 200px;
+      height: 200px;
+      margin: 8px auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .qr-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .acc-info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 14px;
+      background: #fafafa;
+    }
+    .copy-mini-btn {
+      background: #e2e8f0;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #0f172a;
+    }
+
+    /* ปุ่มเปิดแอปธนาคาร 4 ปุ่มเรียงแนวตั้งตามแบบตัวอย่าง */
+    .bank-app-section {
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
+    .bank-app-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 10px;
+    }
+    .bank-app-btn {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 13px 16px;
+      margin-bottom: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+      transition: 0.15s;
+      display: block;
+    }
+    .bank-app-btn:active {
+      background: #f1f5f9;
+      transform: scale(0.99);
+    }
+    .btn-save-qr {
+      width: 100%;
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
   </style>
 </head>
+
 <body>
 
 <div class="container">
@@ -141,24 +250,44 @@
         <input type="number" id="depositAmount" min="1" placeholder="ระบุจำนวนเงินที่ต้องการโอนมัดจำ" oninput="updatePaymentQR()">
       </div>
 
-      <!-- กล่องแสดงบัญชีธนาคารและ QR Code พร้อมเพย์อัตโนมัติ -->
-      <div class="pay-box">
-        <div style="font-weight:700; color:#1e3a8a; font-size:15px; margin-bottom:8px;">
-          📲 เลือกธนาคารเพื่อสแกน QR หรือคัดลอกเลขบัญชี
+      <!-- ปุ่มสลับบัญชีธนาคารหลักของรีสอร์ท (กรุงไทย / กสิกรไทย) -->
+      <div class="bank-tabs">
+        <button type="button" id="tabKtb" class="bank-tab active-ktb" onclick="selectBank('ktb')">🔵 บัญชี ธ.กรุงไทย</button>
+        <button type="button" id="tabKbank" class="bank-tab" onclick="selectBank('kbank')">🟢 บัญชี ธ.กสิกรไทย</button>
+      </div>
+
+      <!-- การ์ด Thai QR Payment ตามรูปแบบตัวอย่าง -->
+      <div class="thai-qr-card">
+        <div class="thai-qr-banner">
+          <span>🇹🇭 THAI QR PAYMENT</span>
         </div>
-        <div class="bank-tabs">
-          <button type="button" id="tabKtb" class="bank-tab active-ktb" onclick="selectBank('ktb')">🔵 ธ.กรุงไทย</button>
-          <button type="button" id="tabKbank" class="bank-tab" onclick="selectBank('kbank')">🟢 ธ.กสิกรไทย</button>
+        <div style="text-align:center; padding: 0 12px 12px 12px;">
+          <div class="promptpay-tag">PromptPay | พร้อมเพย์</div>
+          <div class="qr-img-box">
+            <img id="qrCodeImage" src="/qr-ktb.png" alt="QR Code โอนเงิน">
+          </div>
+          <div id="qrAmountText" style="font-size:18px; font-weight:700; color:#16a34a;"></div>
         </div>
 
-        <div id="bankDetailBox" style="font-size:13px; line-height:1.6; margin-bottom:8px;"></div>
-
-        <!-- กล่องแสดงรูป QR Code ที่สร้างสดในหน้าเว็บ -->
-        <div id="qrContainer" class="qr-frame"></div>
-        <div id="qrAmountText" style="font-size:16px; font-weight:700; color:#16a34a; margin-top:4px;"></div>
-        <div style="font-size:11px; color:#64748b; margin-top:4px;">
-          * กดค้างที่รูป QR Code เพื่อบันทึกภาพ หรือแคปหน้าจอไปสแกนในแอปธนาคารได้ทุกธนาคาร
+        <div class="acc-info-row">
+          <span style="color:#64748b;">ชื่อบัญชี</span>
+          <strong>พีรวัตร์ ศิริศรีวัลลภ</strong>
         </div>
+        <div class="acc-info-row" id="accNumberRow"></div>
+        <div class="acc-info-row" id="promptPayRow"></div>
+      </div>
+
+      <button type="button" class="btn-save-qr" onclick="downloadQrImage()">📥 บันทึกรูป QR Code ลงเครื่อง (สำหรับสแกนในแอป)</button>
+
+      <!-- ส่วนปุ่มเปิดแอป 4 ธนาคารตามภาพตัวอย่าง -->
+      <div class="bank-app-section">
+        <div class="bank-app-header">
+          <span>🏛️ โอนเงินผ่านแอปธนาคาร (คัดลอกเลขบัญชีให้อัตโนมัติ)</span>
+        </div>
+        <button type="button" class="bank-app-btn" onclick="openBankApp('kplus://', 'K PLUS')">โอนด้วย K PLUS</button>
+        <button type="button" class="bank-app-btn" onclick="openBankApp('ktbnext://', 'Krungthai NEXT')">โอนด้วย Krungthai</button>
+        <button type="button" class="bank-app-btn" onclick="openBankApp('scbeasy://', 'SCB Easy')">โอนด้วย SCB Easy</button>
+        <button type="button" class="bank-app-btn" onclick="openBankApp('bualuangmbanking://', 'Bangkok Bank')" style="margin-bottom:0;">โอนด้วย Bangkok Bank</button>
       </div>
 
       <label>แนบรูปสลิปโอนเงิน *</label>
@@ -169,7 +298,7 @@
   </form>
 </div>
 
-<script>
+  <script>
   let selectedRooms = [];
   let currentNights = 0;
   let currentTotal = 0;
@@ -178,19 +307,19 @@
   const BANKS = {
     ktb: {
       name: 'ธนาคารกรุงไทย',
-      accName: 'พีรวัตร์ ศิริศรีวัลลภ',
       accNo: '618-1-31501-2',
       rawAccNo: '6181315012',
       promptPay: '0866778722',
-      promptPayShow: '086-677-8722'
+      promptPayShow: '086-677-8722',
+      qrFile: '/qr-ktb.png'
     },
     kbank: {
       name: 'ธนาคารกสิกรไทย',
-      accName: 'พีรวัตร์ ศิริศรีวัลลภ',
       accNo: '007-8-31686-1',
       rawAccNo: '0078316861',
       promptPay: '0882804421',
-      promptPayShow: '088-280-4421'
+      promptPayShow: '088-280-4421',
+      qrFile: '/qr-kbank.png'
     }
   };
 
@@ -307,7 +436,7 @@
     updatePaymentQR();
   }
 
-  function togglePaymentType() {
+    function togglePaymentType() {
     const payType = document.querySelector('input[name="paymentType"]:checked').value;
     document.getElementById('depositBox').style.display = payType === 'deposit' ? 'block' : 'none';
     updatePaymentQR();
@@ -323,48 +452,29 @@
 
   function renderBankInfo() {
     const b = BANKS[selectedBank];
-    document.getElementById('bankDetailBox').innerHTML = `
-      <strong>${b.name}</strong> | ชื่อบัญชี: <strong>${b.accName}</strong><br>
-      เลขบัญชี: <strong>${b.accNo}</strong> <button type="button" class="copy-btn" onclick="copyText('${b.rawAccNo}')">📋 คัดลอกเลขบัญชี</button><br>
-      พร้อมเพย์: <strong>${b.promptPayShow}</strong> <button type="button" class="copy-btn" onclick="copyText('${b.promptPay}')">📋 คัดลอกพร้อมเพย์</button>
+    document.getElementById('qrCodeImage').src = b.qrFile;
+    document.getElementById('accNumberRow').innerHTML = `
+      <span style="color:#64748b;">${b.name}</span>
+      <div><strong>${b.accNo}</strong> <button type="button" class="copy-mini-btn" onclick="copyText('${b.rawAccNo}')">คัดลอก</button></div>
+    `;
+    document.getElementById('promptPayRow').innerHTML = `
+      <span style="color:#64748b;">เบอร์พร้อมเพย์</span>
+      <div><strong>${b.promptPayShow}</strong> <button type="button" class="copy-mini-btn" onclick="copyText('${b.promptPay}')">คัดลอก</button></div>
     `;
   }
 
   function copyText(txt) {
-    navigator.clipboard.writeText(txt).then(() => {
-      alert('คัดลอกเรียบร้อย: ' + txt);
-    }).catch(() => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt).then(() => {
+        alert('คัดลอกหมายเลขเรียบร้อย: ' + txt);
+      }).catch(() => {
+        prompt('คัดลอกหมายเลขด้านล่างนี้:', txt);
+      });
+    } else {
       prompt('คัดลอกหมายเลขด้านล่างนี้:', txt);
-    });
+    }
   }
 
-  // สร้างรหัสข้อความมาตรฐาน PromptPay (EMVCo) พร้อมยอดเงินและรหัสตรวจสอบ CRC16
-  function generatePromptPayPayload(mobileNumber, amount) {
-    let target = mobileNumber.replace(/[^0-9]/g, '');
-    if (target.startsWith('0')) target = '0066' + target.substring(1);
-    
-    function tlv(tag, val) {
-      return tag + String(val.length).padStart(2, '0') + val;
-    }
-    
-    const merchantInfo = tlv('00', 'A000000677010111') + tlv('01', target);
-    let payload = tlv('00', '01') + tlv('01', amount > 0 ? '12' : '11') + tlv('29', merchantInfo) + tlv('53', '764');
-    if (amount > 0) {
-      payload += tlv('54', Number(amount).toFixed(2));
-    }
-    payload += tlv('58', 'TH') + '6304';
-    
-    let crc = 0xFFFF;
-    for (let i = 0; i < payload.length; i++) {
-      crc ^= payload.charCodeAt(i) << 8;
-      for (let j = 0; j < 8; j++) {
-        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
-      }
-    }
-    return payload + (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
-  }
-
-  // แสดงรูป QR Code ของจริงจากในระบบ (ขึ้นชัวร์ 100% ไม่พึ่งเว็บภายนอก)
   function updatePaymentQR() {
     const payType = document.querySelector('input[name="paymentType"]:checked').value;
     let amount = currentTotal;
@@ -372,13 +482,7 @@
       amount = Number(document.getElementById('depositAmount').value || 0);
     }
 
-    const qrBox = document.getElementById('qrContainer');
     const qrText = document.getElementById('qrAmountText');
-
-    // เลือกรูป QR Code ตามธนาคารที่กดเลือก
-    const qrImgFile = selectedBank === 'ktb' ? '/qr-ktb.png' : '/qr-kbank.png';
-    qrBox.innerHTML = `<img src="${qrImgFile}" alt="QR Code พร้อมเพย์" style="width:190px; height:190px; object-fit:contain;">`;
-
     if (amount > 0) {
       qrText.innerText = `ยอดที่ต้องโอน: ${amount.toLocaleString()} บาท`;
     } else {
@@ -386,7 +490,31 @@
     }
   }
 
+  // บันทึกรูป QR Code ลงมือถือทันที
+  function downloadQrImage() {
+    const b = BANKS[selectedBank];
+    const link = document.createElement('a');
+    link.href = b.qrFile;
+    link.download = `QR-${selectedBank.toUpperCase()}-WannaGarden.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    alert('✅ บันทึกรูป QR Code ลงเครื่องแล้ว!\nเปิดแอปธนาคารใดก็ได้ > กดสแกน > เลือกรูปจากอัลบั้มได้เลยครับ');
+  }
 
+  // คัดลอกเลขบัญชี/พร้อมเพย์ + แจ้งยอดเงิน + เปิดแอปธนาคารที่เลือก (K PLUS, Krungthai, SCB, Bangkok Bank)
+  function openBankApp(appScheme, appName) {
+    const b = BANKS[selectedBank];
+    const payType = document.querySelector('input[name="paymentType"]:checked').value;
+    const amount = payType === 'deposit' ? Number(document.getElementById('depositAmount').value || 0) : currentTotal;
+
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(b.rawAccNo).catch(() => {});
+    }
+
+    alert(`📋 คัดลอกเลขบัญชี ${b.name} (${b.accNo}) แล้ว!\n💰 ยอดที่ต้องโอน: ${amount.toLocaleString()} บาท\n\nกด "ตกลง" เพื่อเปิดแอป ${appName} (เมื่อเข้าแอปแล้วสามารถกดวางเลขบัญชีได้เลยครับ)`);
+    window.location.href = appScheme;
+  }
 
   function fileToBase64(file) {
     return new Promise((resolve, reject) => {
@@ -455,3 +583,5 @@
 </script>
 </body>
 </html>
+  
+  
