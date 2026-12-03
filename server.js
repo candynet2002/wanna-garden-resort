@@ -79,6 +79,21 @@ app.post('/api/admin/update', async (req, res) => {
   }
 });
 
+// 5. ออกและล็อกเลขที่บิลถาวร (กันการรันเลขซ้ำเมื่อพิมพ์ใหม่)
+app.post('/api/admin/issue-bill', async (req, res) => {
+  try {
+    const result = await callGoogleScript({
+      action: 'issueAndLockBill',
+      pin: req.body.pin,
+      rowNumbers: req.body.rowNumbers,
+      billDate: req.body.billDate
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 // เปิดหน้า Admin
 app.get('/admin', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));
