@@ -1,7 +1,8 @@
 {
-  "name": "Wanna Garden Resort",
-  "short_name": "Wanna Garden",
-  "start_url": "/",
+  "name": "Admin - Wanna Garden",
+  "short_name": "Admin WG",
+  "start_url": "/admin",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#1e3a8a",
@@ -9,7 +10,10 @@
     {
       "src": "/logo.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
+
+
