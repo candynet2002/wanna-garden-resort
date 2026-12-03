@@ -1,0 +1,88 @@
+require('dotenv').config();
+const express = require('express');
+const path = require('path');
+
+const app = express();
+app.use(express.json({ limit: '15mb' }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+// ลิงก์ Web App URL ของ Google Apps Script (ลงท้ายด้วย /exec)
+const GAS_WEBAPP_URL = process.env.GAS_WEBAPP_URL || '';
+
+// ฟังก์ชันกลางสำหรับส่งคำสั่งไปที่ Google Apps Script
+async function callGoogleScript(payload) {
+  if (!GAS_WEBAPP_URL) {
+    throw new Error('ยังไม่ได้ตั้งค่า GAS_WEBAPP_URL ใน Render');
+  }
+  const response = await fetch(GAS_WEBAPP_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ source: 'render', ...payload }),
+    redirect: 'follow'
+  });
+  return await response.json();
+}
+
+// 1. ค้นหาห้องว่าง
+app.get('/api/rooms', async (req, res) => {
+  try {
+    const result = await callGoogleScript({
+      action: 'getRooms',
+      checkIn: req.query.checkIn,
+      checkOut: req.query.checkOut
+    });
+    res.json(result.rooms || []);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 2. บันทึกการจอง (บันทึกเข้า Sheets + เซฟสลิปลง Drive + แจ้งเตือน LINE)
+app.post('/api/bookings', async (req, res) => {
+  try {
+    const result = await callGoogleScript({
+      action: 'submitBooking',
+      data: req.body
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// 3. ดึงข้อมูลสำหรับหน้า Admin
+app.post('/api/admin/bookings', async (req, res) => {
+  try {
+    const result = await callGoogleScript({
+      action: 'getAdminBookings',
+      pin: req.body.pin
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// 4. อัปเดตสถานะการจอง (อนุมัติ / ยกเลิก)
+app.post('/api/admin/update', async (req, res) => {
+  try {
+    const result = await callGoogleScript({
+      action: 'updateBookingGroupStatus',
+      pin: req.body.pin,
+      rowNumbers: req.body.rowNumbers,
+      newStatus: req.body.newStatus,
+      confirmedPaidAmount: req.body.confirmedPaidAmount
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// เปิดหน้า Admin
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Wanna Garden Resort running on port ${PORT}`));
