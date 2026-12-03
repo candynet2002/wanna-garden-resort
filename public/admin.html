@@ -36,14 +36,17 @@
     .btn-print { background: #0f172a; color: #fff; }
     .btn-slip { background: #e2e8f0; color: #1e293b; text-decoration: none; display: inline-block; }
 
-    /* สไตล์ใบเสร็จรับเงินขนาด A5 แนวนอน */
+        /* สไตล์ใบเสร็จรับเงินขนาด A5 แนวนอน */
     #printArea { display: none; }
     @media print {
       @page { size: A5 landscape; margin: 6mm; }
-      body * { visibility: hidden; }
-      #printArea, #printArea * { visibility: visible; font-family: 'Sarabun', sans-serif !important; }
-      #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; background: #fff; color: #000; font-size: 12px; }
+      html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+      /* ซ่อนหน้าเว็บแอดมินทั้งหมดแบบตัดพื้นที่ว่างทิ้ง เพื่อไม่ให้เกินมา 4 แผ่น */
+      .container, .login-box { display: none !important; }
+      #printArea { display: block !important; position: static !important; width: 100% !important; background: #fff; color: #000; font-size: 12px; font-family: 'Sarabun', sans-serif !important; }
+      #printArea * { font-family: 'Sarabun', sans-serif !important; }
     }
+
     .receipt-box { border: 1.5px solid #000; padding: 10px 14px; }
     .r-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5px solid #000; padding-bottom: 8px; }
     .r-logo-info { display: flex; gap: 10px; align-items: center; }
@@ -55,23 +58,6 @@
     .r-table th, .r-table td { border: 1px solid #000; padding: 5px 8px; }
     .r-table th { background: #f1f5f9; text-align: center; }
     .r-footer { display: flex; justify-content: space-between; margin-top: 18px; text-align: center; }
-
-    @media print {
-  /* ตั้งค่ากระดาษ A5 (ถ้าใช้แนวตั้งเปลี่ยน landscape เป็น portrait) */
-  @page {
-    size: A5 landscape; 
-    margin: 5mm;
-  }
-
-  /* ซ่อนทุกส่วนของหน้าเว็บแอดมิน */
-  body * {
-    visibility: hidden;
-  }
-
-  /* ให้แสดงเฉพาะส่วนที่เป็นบิล (ตั้ง id="print-area" ให้กล่องบิล) */
-  #print-area, #print-area * {
-    visibility: visible;
-  }
 
   /* จัดตำแหน่งบิลให้อยู่มุมซ้ายบนสุด ไม่ให้เลื่อนตกหน้า */
   #print-area {
