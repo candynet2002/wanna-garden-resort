@@ -319,6 +319,44 @@
     document.getElementById('pGrandTotal').innerText = b.totalPrice.toLocaleString('th-TH', { minimumFractionDigits: 2 });
     window.print();
   }
+  // ฟังก์ชันเช็กราคาจริงตามชื่อห้องของ วรรณา การ์เด้น รีสอร์ท
+function getRoomPrice(roomName) {
+  const room = roomName.trim().toUpperCase();
+  if (room === 'VIP') {
+    return 1000;
+  } else if (['D1', 'D2', 'D3', 'D4', 'D5'].includes(room)) {
+    return 450;
+  } else {
+    // ห้อง V2-V5, A1-A2 ราคา 550 บาท
+    return 550; 
+  }
+}
+
+// ตัวอย่างการสร้างรายการในบิล (สมมติ roomsString คือ "VIP, V2, V3" และ nights คือจำนวนคืน)
+function generateBillRows(roomsString, nights) {
+  const roomList = roomsString.split(','); // แยกชื่อห้องออกจากกัน
+  let htmlRows = '';
+  let grandTotal = 0;
+
+  roomList.forEach((room, index) => {
+    const cleanRoom = room.trim();
+    const pricePerNight = getRoomPrice(cleanRoom); // ดึงราคาจริงของห้องนั้นๆ
+    const rowTotal = pricePerNight * nights;
+    grandTotal += rowTotal;
+
+    htmlRows += `
+      <tr>
+        <td>${index + 1}</td>
+        <td>ค่าห้องพัก ${cleanRoom} (${nights} คืน)</td>
+        <td style="text-align: right;">${pricePerNight.toLocaleString()}</td>
+        <td style="text-align: right;">${rowTotal.toLocaleString()}</td>
+      </tr>
+    `;
+  });
+
+  return { htmlRows, grandTotal };
+}
+
 </script>
 </body>
 </html>
