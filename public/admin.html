@@ -449,7 +449,10 @@
     }
   }
 
-
+// ลงทะเบียน Service Worker เพื่อให้ Chrome ขึ้นปุ่มติดตั้งแอปบนมือถือ
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
+  }
 </script>
 </body>
 </html>
