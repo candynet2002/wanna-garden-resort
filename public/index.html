@@ -256,17 +256,21 @@
         <button type="button" id="tabKbank" class="bank-tab" onclick="selectBank('kbank')">🟢 บัญชี ธ.กสิกรไทย</button>
       </div>
 
-      <!-- การ์ด Thai QR Payment ตามรูปแบบตัวอย่าง -->
+      <!-- ยอดที่ต้องโอนตัวสีเขียว (ย้ายมาอยู่เหนือการ์ด THAI QR PAYMENT) -->
+      <div id="qrAmountText" style="font-size:18px; font-weight:700; color:#16a34a; text-align:center; margin-bottom:10px;"></div>
+
+      <!-- การ์ด Thai QR Payment -->
       <div class="thai-qr-card">
         <div class="thai-qr-banner">
           <span>🇹🇭 THAI QR PAYMENT</span>
         </div>
-        <div style="text-align:center; padding: 0 12px 12px 12px;">
+        <div style="text-align:center; padding: 0 12px 14px 12px;">
           <div class="promptpay-tag">PromptPay | พร้อมเพย์</div>
           <div class="qr-img-box">
             <img id="qrCodeImage" src="/qr-ktb.png" alt="QR Code โอนเงิน">
           </div>
-          <div id="qrAmountText" style="font-size:18px; font-weight:700; color:#16a34a;"></div>
+          <!-- ปุ่มบันทึก QR ย้ายมาอยู่ใต้รูป QR Code แทนที่ตัวหนังสือสีเขียว -->
+          <button type="button" class="btn-save-qr" style="margin-top:8px; margin-bottom:0; max-width:240px;" onclick="downloadQrImage()">📥 กดเพื่อบันทึก QR code</button>
         </div>
 
         <div class="acc-info-row">
@@ -277,18 +281,17 @@
         <div class="acc-info-row" id="promptPayRow"></div>
       </div>
 
-      <button type="button" class="btn-save-qr" onclick="downloadQrImage()">📥 บันทึกรูป QR Code ลงเครื่อง (สำหรับสแกนในแอป)</button>
-
-      <!-- ส่วนปุ่มเปิดแอป 4 ธนาคารตามภาพตัวอย่าง -->
+      <!-- ส่วนปุ่มเปิดแอป 4 ธนาคาร (แก้ไขข้อความเป็น คัดลอกพร้อมเพย์อัตโนมัติ) -->
       <div class="bank-app-section">
         <div class="bank-app-header">
-          <span>🏛️ โอนเงินผ่านแอปธนาคาร (คัดลอกเลขบัญชีให้อัตโนมัติ)</span>
+          <span>🏛️ โอนเงินผ่านแอปธนาคาร (คัดลอกพร้อมเพย์อัตโนมัติ)</span>
         </div>
         <button type="button" class="bank-app-btn" onclick="openBankApp('kplus://', 'K PLUS')">โอนด้วย K PLUS</button>
         <button type="button" class="bank-app-btn" onclick="openBankApp('ktbnext://', 'Krungthai NEXT')">โอนด้วย Krungthai</button>
         <button type="button" class="bank-app-btn" onclick="openBankApp('scbeasy://', 'SCB Easy')">โอนด้วย SCB Easy</button>
         <button type="button" class="bank-app-btn" onclick="openBankApp('bualuangmbanking://', 'Bangkok Bank')" style="margin-bottom:0;">โอนด้วย Bangkok Bank</button>
       </div>
+
 
       <label>แนบรูปสลิปโอนเงิน *</label>
       <input type="file" id="slipFile" accept="image/*" required style="margin-bottom:12px;">
