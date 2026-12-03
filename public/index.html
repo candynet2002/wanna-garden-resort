@@ -364,7 +364,7 @@
     return payload + (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
   }
 
-  // แสดงรูป QR Code พร้อมเพย์พร้อมยอดเงินทันที (ใช้ API ที่เสถียรและโหลดไว 100%)
+  // แสดงรูป QR Code ของจริงจากในระบบ (ขึ้นชัวร์ 100% ไม่พึ่งเว็บภายนอก)
   function updatePaymentQR() {
     const payType = document.querySelector('input[name="paymentType"]:checked').value;
     let amount = currentTotal;
@@ -372,23 +372,20 @@
       amount = Number(document.getElementById('depositAmount').value || 0);
     }
 
-    const b = BANKS[selectedBank];
     const qrBox = document.getElementById('qrContainer');
     const qrText = document.getElementById('qrAmountText');
 
-    // สร้างรหัสมาตรฐาน PromptPay EMVCo (พร้อมยอดเงิน)
-    const payload = generatePromptPayPayload(b.promptPay, amount);
-    
-    // แปลงเป็นภาพ QR Code คมชัดทันทีผ่าน API มาตรฐาน
-    const qrImageUrl = `https://qrserver.com{encodeURIComponent(payload)}`;
-    qrBox.innerHTML = `<img src="${qrImageUrl}" alt="QR Code พร้อมเพย์" style="width:185px; height:185px; object-fit:contain;">`;
+    // เลือกรูป QR Code ตามธนาคารที่กดเลือก
+    const qrImgFile = selectedBank === 'ktb' ? '/qr-ktb.png' : '/qr-kbank.png';
+    qrBox.innerHTML = `<img src="${qrImgFile}" alt="QR Code พร้อมเพย์" style="width:190px; height:190px; object-fit:contain;">`;
 
     if (amount > 0) {
-      qrText.innerText = `ยอดสแกนโอน: ${amount.toLocaleString()} บาท`;
+      qrText.innerText = `ยอดที่ต้องโอน: ${amount.toLocaleString()} บาท`;
     } else {
       qrText.innerText = payType === 'deposit' ? 'กรุณาระบุยอดเงินมัดจำด้านบน' : '';
     }
   }
+
 
 
   function fileToBase64(file) {
