@@ -106,18 +106,16 @@
 </div>
 
 <!-- หน้าต่างตั้งค่าวันที่ออกบิล และเลขที่บิลก่อนสั่งพิมพ์ -->
+<!-- หน้าต่างเลือกวันที่ออกบิลก่อนสั่งพิมพ์ -->
 <div id="printModal" class="modal-overlay">
   <div class="modal-box">
-    <h3 style="margin:0 0 8px 0; color:#1e3a8a;">ตั้งค่าใบเสร็จก่อนพิมพ์</h3>
+    <h3 style="margin:0 0 8px 0; color:#1e3a8a;">เลือกวันที่ออกใบเสร็จ</h3>
     <label>วันที่ออกบิล (เลือกวันออก หรือวันปัจจุบันได้):</label>
-    <input type="date" id="modalBillDate" onchange="updateBillNoPreview()">
+    <input type="date" id="modalBillDate">
     <div style="margin-top:6px;">
       <button type="button" class="btn" style="background:#e2e8f0; color:#0f172a; font-size:12px; padding:4px 8px;" onclick="setBillDateToCheckout()">ใช้วันที่ลูกค้าออก (Check-out)</button>
       <button type="button" class="btn" style="background:#e2e8f0; color:#0f172a; font-size:12px; padding:4px 8px;" onclick="setBillDateToToday()">ใช้วันนี้</button>
     </div>
-
-    <label>เลขที่บิล (WN + ปีพ.ศ. + เดือน + ลำดับ 3 หลัก):</label>
-    <input type="text" id="modalBillNo" placeholder="เช่น WN257001001">
 
     <div style="display:flex; gap:8px; margin-top:16px;">
       <button type="button" class="btn" style="background:#94a3b8; color:#fff; flex:1;" onclick="closePrintModal()">ยกเลิก</button>
@@ -125,6 +123,7 @@
     </div>
   </div>
 </div>
+
 
 <!-- พื้นที่พิมพ์ใบเสร็จรับเงินขนาด A5 แนวนอน -->
 <div id="printArea">
@@ -310,12 +309,11 @@
     return 550;
   }
 
-  // เปิดหน้าต่างเลือกวันที่ออกบิลและรันเลขบิล WN
+  // เปิดหน้าต่างเลือกวันที่ออกบิล
   function printReceipt(idx) {
     selectedBookingIdx = idx;
     const todayStr = new Date().toISOString().split('T')[0];
     document.getElementById('modalBillDate').value = todayStr;
-    updateBillNoPreview();
     document.getElementById('printModal').style.display = 'flex';
   }
 
@@ -325,7 +323,6 @@
 
   function setBillDateToToday() {
     document.getElementById('modalBillDate').value = new Date().toISOString().split('T')[0];
-    updateBillNoPreview();
   }
 
   function setBillDateToCheckout() {
@@ -335,43 +332,44 @@
     const mm = String(d.getMonth() + 1).padStart(2, '0');
     const dd = String(d.getDate()).padStart(2, '0');
     document.getElementById('modalBillDate').value = `${yyyy}-${mm}-${dd}`;
-    updateBillNoPreview();
   }
 
-  // สร้างเลขที่บิลรูปแบบ WN + ปีพ.ศ.(4หลัก) + เดือน(2หลัก) + ลำดับ(3หลัก) เช่น WN257001001
-  function updateBillNoPreview() {
-    const dateVal = document.getElementById('modalBillDate').value;
-    if (!dateVal) return;
-    const d = new Date(dateVal);
-    const thaiYear = d.getFullYear() + 543;
-    const monthStr = String(d.getMonth() + 1).padStart(2, '0');
+  // สร้างเลขที่บิลอัตโนมัติ: WN + ปีพ.ศ.(4หลัก) + เดือน(2หลัก) + ลำดับ(3หลัก) เริ่ม 001 ใหม่ทุกเดือน
+  function generateAutoBillNo(billDateObj) {
+    const thaiYear = billDateObj.getFullYear() + 543;
+    const monthStr = String(billDateObj.getMonth() + 1).padStart(2, '0');
     const prefix = `WN${thaiYear}${monthStr}`;
 
-    // นับลำดับรายการจองในเดือนเดียวกัน เพื่อรันเลข 001 - 372 อัตโนมัติ
-    const targetMonth = `${d.getFullYear()}-${monthStr}`;
-    let seq = 1;
-    for (let i = 0; i < allBookings.length; i++) {
-      if (i === selectedBookingIdx) break;
-      const bDate = new Date(allBookings[i].checkIn);
-      const bMonth = `${bDate.getFullYear()}-${String(bDate.getMonth() + 1).padStart(2, '0')}`;
-      if (bMonth === targetMonth && allBookings[i].status !== 'cancelled') {
-        seq++;
-      }
-    }
-    const seqStr = String(seq).padStart(3, '0');
-    document.getElementById('modalBillNo').value = `${prefix}${seqStr}`;
+    // กรองเฉพาะรายการที่ไม่ได้ยกเลิกในเดือนและปีเดียวกัน แล้วเรียงลำดับจากเก่าไปใหม่
+    const targetMonth = `${billDateObj.getFullYear()}-${monthStr}`;
+    const validBookings = allBookings
+      .map((item, originalIdx) => ({ item, originalIdx }))
+      .filter(({ item }) => {
+        if (item.status === 'cancelled') return false;
+        const d = new Date(item.checkIn);
+        const m = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        return m === targetMonth;
+      })
+      .sort((a, b) => a.item.baseId.localeCompare(b.item.baseId));
+
+    // หาลำดับของบิลปัจจุบัน (ถ้าไม่พบในเดือนเดียวกันให้ต่อท้ายลำดับล่าสุดของเดือนนั้น)
+    const foundIndex = validBookings.findIndex(x => x.originalIdx === selectedBookingIdx);
+    const seq = foundIndex !== -1 ? (foundIndex + 1) : (validBookings.length + 1);
+    
+    return `${prefix}${String(seq).padStart(3, '0')}`;
   }
 
   // สร้างใบเสร็จและสั่งพิมพ์จริง
   function confirmAndPrint() {
     const b = allBookings[selectedBookingIdx];
     const billDateVal = document.getElementById('modalBillDate').value;
-    const billNo = document.getElementById('modalBillNo').value.trim();
 
-    if (!billDateVal || !billNo) return alert('กรุณาระบุวันที่ออกบิลและเลขที่บิล');
+    if (!billDateVal) return alert('กรุณาระบุวันที่ออกบิล');
 
     const billDateObj = new Date(billDateVal);
-    document.getElementById('pBillNo').innerText = billNo;
+    const autoBillNo = generateAutoBillNo(billDateObj);
+
+    document.getElementById('pBillNo').innerText = autoBillNo;
     document.getElementById('pDate').innerText = `${billDateObj.getDate()}/${billDateObj.getMonth()+1}/${billDateObj.getFullYear()+543}`;
     
     // ข้อมูลลูกค้า (ตัดเบอร์โทรออก และแยกที่อยู่กับเลขผู้เสียภาษีคนละบรรทัด)
@@ -416,6 +414,7 @@
     closePrintModal();
     setTimeout(() => { window.print(); }, 150);
   }
+
 </script>
 </body>
 </html>
