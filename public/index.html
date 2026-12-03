@@ -502,17 +502,18 @@
     alert('✅ บันทึกรูป QR Code ลงเครื่องแล้ว!\nเปิดแอปธนาคารใดก็ได้ > กดสแกน > เลือกรูปจากอัลบั้มได้เลยครับ');
   }
 
-  // คัดลอกเลขบัญชี/พร้อมเพย์ + แจ้งยอดเงิน + เปิดแอปธนาคารที่เลือก (K PLUS, Krungthai, SCB, Bangkok Bank)
+    // คัดลอกหมายเลขพร้อมเพย์ + แจ้งยอดเงิน + เปิดแอปธนาคารที่เลือก (K PLUS, Krungthai, SCB, Bangkok Bank)
   function openBankApp(appScheme, appName) {
     const b = BANKS[selectedBank];
     const payType = document.querySelector('input[name="paymentType"]:checked').value;
     const amount = payType === 'deposit' ? Number(document.getElementById('depositAmount').value || 0) : currentTotal;
 
+    // คัดลอกเบอร์พร้อมเพย์ (ตัวเลขล้วนไม่มีขีด) เข้าคลิปบอร์ด
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(b.rawAccNo).catch(() => {});
+      navigator.clipboard.writeText(b.promptPay).catch(() => {});
     }
 
-    alert(`📋 คัดลอกเลขบัญชี ${b.name} (${b.accNo}) แล้ว!\n💰 ยอดที่ต้องโอน: ${amount.toLocaleString()} บาท\n\nกด "ตกลง" เพื่อเปิดแอป ${appName} (เมื่อเข้าแอปแล้วสามารถกดวางเลขบัญชีได้เลยครับ)`);
+    alert(`📋 คัดลอกหมายเลขพร้อมเพย์ (${b.promptPayShow}) ของ ${b.name} แล้ว!\n💰 ยอดที่ต้องโอน: ${amount.toLocaleString()} บาท\n\nกด "ตกลง" เพื่อเปิดแอป ${appName} > เลือกเมนูโอนพร้อมเพย์ > กดวางหมายเลขได้เลยครับ`);
     window.location.href = appScheme;
   }
 
