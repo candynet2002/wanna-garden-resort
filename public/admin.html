@@ -20,6 +20,9 @@
     .card { background: #fff; padding: 14px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); text-align: center; }
     .card-title { font-size: 12px; color: #64748b; }
     .card-val { font-size: 18px; font-weight: 700; color: #1e3a8a; margin-top: 4px; }
+    .card { cursor: pointer; border: 2px solid transparent; transition: 0.15s; }
+    .card.active-card { border-color: #1e3a8a; background: #eff6ff; box-shadow: 0 4px 12px rgba(30,58,138,0.12); }
+
     .booking-item { background: #fff; border-radius: 12px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 5px solid #cbd5e1; }
     .booking-item.pending { border-left-color: #f59e0b; }
     .booking-item.confirmed { border-left-color: #16a34a; }
@@ -94,11 +97,21 @@
       <button class="btn" style="background:#fff;color:#1e3a8a;" onclick="loadBookings()">🔄 รีเฟรช</button>
     </div>
 
-    <div class="summary-cards">
-      <div class="card"><div class="card-title">รออนุมัติ</div><div class="card-val" id="statPending" style="color:#d97706;">0</div></div>
-      <div class="card"><div class="card-title">ยืนยันแล้ว</div><div class="card-val" id="statConfirmed" style="color:#16a34a;">0</div></div>
-      <div class="card"><div class="card-title">ยอดรับชำระแล้ว (บ.)</div><div class="card-val" id="statIncome">0</div></div>
+        <div class="summary-cards">
+      <div class="card" id="card-pending" onclick="setFilter('pending')">
+        <div class="card-title">⏳ รออนุมัติ (กดดู)</div>
+        <div class="card-val" id="statPending" style="color:#d97706;">0</div>
+      </div>
+      <div class="card" id="card-confirmed" onclick="setFilter('confirmed')">
+        <div class="card-title">✅ ยืนยันแล้ว (กดดู)</div>
+        <div class="card-val" id="statConfirmed" style="color:#16a34a;">0</div>
+      </div>
+      <div class="card active-card" id="card-all" onclick="setFilter('all')">
+        <div class="card-title">📋 ยอดรับชำระแล้ว / ทั้งหมด</div>
+        <div class="card-val" id="statIncome">0</div>
+      </div>
     </div>
+
 
     <div id="bookingList"></div>
   </div>
@@ -210,6 +223,16 @@
     }
   }
 
+  let currentFilter = 'all';
+
+  function setFilter(filterType) {
+    currentFilter = filterType;
+    document.getElementById('card-pending').className = filterType === 'pending' ? 'card active-card' : 'card';
+    document.getElementById('card-confirmed').className = filterType === 'confirmed' ? 'card active-card' : 'card';
+    document.getElementById('card-all').className = filterType === 'all' ? 'card active-card' : 'card';
+    renderAdminList();
+  }
+
   function renderAdminList() {
     let pending = 0, confirmed = 0, income = 0;
     const listDiv = document.getElementById('bookingList');
@@ -218,6 +241,10 @@
     allBookings.forEach((b, idx) => {
       if (b.status === 'pending') pending++;
       if (b.status === 'confirmed') { confirmed++; income += Number(b.paidAmount || 0); }
+
+      // กรองแสดงผลตามการ์ดด้านบนที่กดเลือก
+      if (currentFilter === 'pending' && b.status !== 'pending') return;
+      if (currentFilter === 'confirmed' && b.status !== 'confirmed') return;
 
       const statusText = b.status === 'pending' ? 'รออนุมัติ' : (b.status === 'confirmed' ? 'ยืนยันแล้ว' : 'ยกเลิก');
       const slipBtn = (b.slipUrl && b.slipUrl !== 'ไม่มีสลิป') ? `<a href="${b.slipUrl}" target="_blank" class="btn btn-slip">🧾 ดูสลิป</a>` : '';
@@ -243,10 +270,15 @@
       `;
     });
 
+    if (listDiv.innerHTML === '') {
+      listDiv.innerHTML = '<div style="text-align:center; padding:30px; color:#64748b; background:#fff; border-radius:12px;">ไม่มีรายการในหมวดหมู่นี้</div>';
+    }
+
     document.getElementById('statPending').innerText = pending;
     document.getElementById('statConfirmed').innerText = confirmed;
     document.getElementById('statIncome').innerText = income.toLocaleString();
   }
+
 
   async function confirmBooking(idx) {
     const b = allBookings[idx];
