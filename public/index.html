@@ -8,6 +8,8 @@
   <link rel="icon" type="image/png" href="/logo.png">
   <link rel="apple-touch-icon" href="/logo.png">
   <link href="https://googleapis.com" rel="stylesheet">
+  <!-- ไลบรารีสร้าง QR Code ในหน้าเว็บโดยตรง (ไม่พึ่งเว็บภายนอก) -->
+  <script src="https://cloudflare.com"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Prompt', sans-serif; }
     body { background: #f1f5f9; margin: 0; padding: 15px; color: #1e293b; }
@@ -65,11 +67,9 @@
     .bank-tab.active-ktb { border-color: #0284c7; background: #e0f2fe; color: #0369a1; }
     .bank-tab.active-kbank { border-color: #16a34a; background: #dcfce7; color: #15803d; }
     .copy-btn { background: #e2e8f0; border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: 6px; color: #0f172a; }
-    .qr-frame { width: 205px; height: 205px; border: 1.5px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 6px; margin: 8px auto; display: block; object-fit: contain; }
+    .qr-frame { width: 205px; height: 205px; border: 1.5px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 8px; margin: 8px auto; display: flex; justify-content: center; align-items: center; }
+    .qr-frame img { width: 100%; height: 100%; object-fit: contain; }
   </style>
-  
-  <script src="https://cloudflare.com"></script>
-
 </head>
 <body>
 
@@ -153,7 +153,8 @@
 
         <div id="bankDetailBox" style="font-size:13px; line-height:1.6; margin-bottom:8px;"></div>
 
-        <img id="promptpayQrImg" class="qr-frame" src="" alt="QR Code พร้อมเพย์">
+        <!-- กล่องแสดงรูป QR Code ที่สร้างสดในหน้าเว็บ -->
+        <div id="qrContainer" class="qr-frame"></div>
         <div id="qrAmountText" style="font-size:16px; font-weight:700; color:#16a34a; margin-top:4px;"></div>
         <div style="font-size:11px; color:#64748b; margin-top:4px;">
           * กดค้างที่รูป QR Code เพื่อบันทึกภาพ หรือแคปหน้าจอไปสแกนในแอปธนาคารได้ทุกธนาคาร
@@ -167,7 +168,6 @@
     </div>
   </form>
 </div>
-
 
 <script>
   let selectedRooms = [];
@@ -194,7 +194,6 @@
     }
   };
 
-  // ตั้งค่าวันที่เริ่มต้น (วันนี้ และ พรุ่งนี้)
   window.onload = function() {
     const today = new Date();
     const tomorrow = new Date(today);
@@ -202,6 +201,7 @@
     document.getElementById('checkIn').value = today.toISOString().split('T')[0];
     document.getElementById('checkOut').value = tomorrow.toISOString().split('T')[0];
     renderBankInfo();
+    updatePaymentQR();
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -251,7 +251,6 @@
         `;
         card.onclick = () => toggleRoomSelection(r, card);
       } else {
-        // ห้องไม่ว่าง: กรอบสีแดง + กากบาทชัดเจน
         card.className = 'room-card booked';
         card.innerHTML = `
           <div class="room-name">❌ ห้อง ${r.roomId}</div>
@@ -339,7 +338,7 @@
     });
   }
 
-  // สร้างรหัสข้อความมาตรฐาน PromptPay (EMVCo) พร้อมยอดเงิน
+  // สร้างรหัสข้อความมาตรฐาน PromptPay (EMVCo) พร้อมยอดเงินและรหัสตรวจสอบ CRC16
   function generatePromptPayPayload(mobileNumber, amount) {
     let target = mobileNumber.replace(/[^0-9]/g, '');
     if (target.startsWith('0')) target = '0066' + target.substring(1);
@@ -355,7 +354,6 @@
     }
     payload += tlv('58', 'TH') + '6304';
     
-    // คำนวณรหัสตรวจสอบ CRC16
     let crc = 0xFFFF;
     for (let i = 0; i < payload.length; i++) {
       crc ^= payload.charCodeAt(i) << 8;
@@ -366,6 +364,7 @@
     return payload + (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
   }
 
+  // วาดรูป QR Code ใส่ลงในกล่อง #qrContainer ทันที
   function updatePaymentQR() {
     const payType = document.querySelector('input[name="paymentType"]:checked').value;
     let amount = currentTotal;
@@ -374,20 +373,24 @@
     }
 
     const b = BANKS[selectedBank];
-    const qrImg = document.getElementById('promptpayQrImg');
+    const qrBox = document.getElementById('qrContainer');
     const qrText = document.getElementById('qrAmountText');
 
-    // สร้างกล่องชั่วคราวเพื่อแปลงเป็นรูปภาพ PNG ใส่ใน <img>
-    const tempDiv = document.createElement('div');
+    qrBox.innerHTML = ''; // ล้างรูปเก่าออกก่อนวาดใหม่
     const payload = generatePromptPayPayload(b.promptPay, amount);
-    new QRCode(tempDiv, { text: payload, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
-
-    setTimeout(() => {
-      const canvas = tempDiv.querySelector('canvas');
-      if (canvas) {
-        qrImg.src = canvas.toDataURL('image/png');
-      }
-    }, 50);
+    
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(qrBox, {
+        text: payload,
+        width: 185,
+        height: 185,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    } else {
+      qrBox.innerHTML = '<div style="font-size:12px;color:#ef4444;">กำลังโหลด QR...</div>';
+    }
 
     if (amount > 0) {
       qrText.innerText = `ยอดสแกนโอน: ${amount.toLocaleString()} บาท`;
@@ -395,7 +398,6 @@
       qrText.innerText = payType === 'deposit' ? 'กรุณาระบุยอดเงินมัดจำด้านบน' : '';
     }
   }
-
 
   function fileToBase64(file) {
     return new Promise((resolve, reject) => {
