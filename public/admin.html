@@ -240,22 +240,25 @@
     currentFilter = filterType;
     document.getElementById('card-pending').className = filterType === 'pending' ? 'card active-card' : 'card';
     document.getElementById('card-confirmed').className = filterType === 'confirmed' ? 'card active-card' : 'card';
+    document.getElementById('card-cancelled').className = filterType === 'cancelled' ? 'card active-card' : 'card';
     document.getElementById('card-all').className = filterType === 'all' ? 'card active-card' : 'card';
     renderAdminList();
   }
 
   function renderAdminList() {
-    let pending = 0, confirmed = 0, income = 0;
+    let pending = 0, confirmed = 0, cancelled = 0, income = 0;
     const listDiv = document.getElementById('bookingList');
     listDiv.innerHTML = '';
 
     allBookings.forEach((b, idx) => {
       if (b.status === 'pending') pending++;
       if (b.status === 'confirmed') { confirmed++; income += Number(b.paidAmount || 0); }
+      if (b.status === 'cancelled') cancelled++;
 
-      // กรองแสดงผลตามการ์ดด้านบนที่กดเลือก
+      // กรองแสดงผลตามการ์ด 4 หมวดที่กดเลือก
       if (currentFilter === 'pending' && b.status !== 'pending') return;
       if (currentFilter === 'confirmed' && b.status !== 'confirmed') return;
+      if (currentFilter === 'cancelled' && b.status !== 'cancelled') return;
 
       const statusText = b.status === 'pending' ? 'รออนุมัติ' : (b.status === 'confirmed' ? 'ยืนยันแล้ว' : 'ยกเลิก');
       const slipBtn = (b.slipUrl && b.slipUrl !== 'ไม่มีสลิป') ? `<a href="${b.slipUrl}" target="_blank" class="btn btn-slip">🧾 ดูสลิป</a>` : '';
@@ -287,8 +290,10 @@
 
     document.getElementById('statPending').innerText = pending;
     document.getElementById('statConfirmed').innerText = confirmed;
+    document.getElementById('statCancelled').innerText = cancelled;
     document.getElementById('statIncome').innerText = income.toLocaleString();
   }
+
 
 
   async function confirmBooking(idx) {
