@@ -75,7 +75,7 @@ app.post('/api/admin/bookings', async (req, res) => {
   }
 });
 
-// 4. อัปเดตสถานะการจอง (อนุมัติ / ยกเลิก)
+// 4. อัปเดตสถานะการจอง (อนุมัติ / ยกเลิก + บันทึกส่วนลด)
 app.post('/api/admin/update', async (req, res) => {
   try {
     const result = await callGoogleScript({
@@ -83,7 +83,9 @@ app.post('/api/admin/update', async (req, res) => {
       pin: req.body.pin,
       rowNumbers: req.body.rowNumbers,
       newStatus: req.body.newStatus,
-      confirmedPaidAmount: req.body.confirmedPaidAmount
+      confirmedPaidAmount: req.body.confirmedPaidAmount,
+      discount: req.body.discount || 0,
+      discountNote: req.body.discountNote || ''
     });
     res.json(result);
   } catch (err) {
